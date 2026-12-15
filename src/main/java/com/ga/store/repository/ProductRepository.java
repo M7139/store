@@ -33,6 +33,9 @@ public interface ProductRepository
 
     List<Product> findByActiveTrue();
 
+    @Query("SELECT p FROM Product p JOIN FETCH p.category WHERE p.active = true AND p.stockQuantity > 0 AND p.category.active = true ORDER BY p.name")
+    List<Product> findAvailableForAi();
+
     List<Product> findByCategoryIdAndActiveTrue(
             Long categoryId
     );

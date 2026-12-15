@@ -6,6 +6,10 @@ import java.math.BigDecimal;
 
 public class ProductResponse {
 
+    private String imageAltText;
+    public String getImageAltText() { return imageAltText; }
+    public void setImageAltText(String value) { imageAltText=value; }
+
     @Schema(example = "1")
     private Long id;
 

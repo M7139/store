@@ -51,6 +51,10 @@ public class SecurityConfig {
 
                         .requestMatchers(
                                 "/api/auth/register",
+                                "/api/ai/status",
+                                "/auth/callback",
+                                "/api/payments/options",
+                                "/api/payments/stripe/webhook",
                                 "/api/auth/login",
                                 "/api/auth/verify-email",
                                 "/api/auth/resend-verification",

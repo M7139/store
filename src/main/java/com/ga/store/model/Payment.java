@@ -52,6 +52,19 @@ public class Payment {
     )
     private PaymentStatus status;
 
+    @Column(name = "stripe_session_id", unique = true)
+    private String stripeSessionId;
+
+    @Column(name = "stripe_amount_minor")
+    private Long stripeAmountMinor;
+
+    @Column(name = "stripe_currency", length = 3)
+    private String stripeCurrency;
+
+    // Nullable for rows created before Stripe was introduced.
+    @Column(name = "stripe_attempt")
+    private Integer stripeAttempt;
+
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
@@ -88,6 +101,15 @@ public class Payment {
     public Long getId() {
         return id;
     }
+
+    public String getStripeSessionId() { return stripeSessionId; }
+    public void setStripeSessionId(String value) { stripeSessionId = value; }
+    public Long getStripeAmountMinor() { return stripeAmountMinor; }
+    public void setStripeAmountMinor(Long value) { stripeAmountMinor = value; }
+    public String getStripeCurrency() { return stripeCurrency; }
+    public void setStripeCurrency(String value) { stripeCurrency = value; }
+    public int getStripeAttempt() { return stripeAttempt == null ? 0 : stripeAttempt; }
+    public void setStripeAttempt(int value) { stripeAttempt = value; }
 
     public void setId(
             Long id) {

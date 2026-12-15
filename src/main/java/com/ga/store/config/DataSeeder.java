@@ -3,241 +3,66 @@ package com.ga.store.config;
 import com.ga.store.enums.UserRole;
 import com.ga.store.model.Category;
 import com.ga.store.model.Product;
+import com.ga.store.model.ProductImage;
 import com.ga.store.model.User;
 import com.ga.store.repository.CategoryRepository;
+import com.ga.store.repository.ProductImageRepository;
 import com.ga.store.repository.ProductRepository;
 import com.ga.store.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
-
+/** Adds missing development fixtures; never resets stock, users, or an existing catalog. */
 @Component
 @Profile("dev")
+@ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true", matchIfMissing = true)
 public class DataSeeder implements CommandLineRunner {
+    private final UserRepository users;
+    private final CategoryRepository categories;
+    private final ProductRepository products;
+    private final ProductImageRepository images;
+    private final PasswordEncoder passwords;
+    private final SeedImageInstaller imageInstaller;
 
-    private final UserRepository userRepository;
-    private final CategoryRepository categoryRepository;
-    private final ProductRepository productRepository;
-    private final PasswordEncoder passwordEncoder;
-
-    public DataSeeder(
-            UserRepository userRepository,
-            CategoryRepository categoryRepository,
-            ProductRepository productRepository,
-            PasswordEncoder passwordEncoder) {
-
-        this.userRepository = userRepository;
-        this.categoryRepository = categoryRepository;
-        this.productRepository = productRepository;
-        this.passwordEncoder = passwordEncoder;
+    public DataSeeder(UserRepository users, CategoryRepository categories, ProductRepository products,
+                      ProductImageRepository images, PasswordEncoder passwords, SeedImageInstaller imageInstaller) {
+        this.users = users;
+        this.categories = categories;
+        this.products = products;
+        this.images = images;
+        this.passwords = passwords;
+        this.imageInstaller = imageInstaller;
     }
 
     @Override
+    @Transactional
     public void run(String... args) {
-
-        seedUsers();
-        seedCategoriesAndProducts();
-    }
-
-    private void seedUsers() {
-
-        if (!userRepository.existsByEmail(
-                "admin@sedar.com")) {
-
-            User admin = new User(
-                    "Sedar",
-                    "Admin",
-                    "admin@sedar.com",
-                    passwordEncoder.encode(
-                            "Admin123!"
-                    )
-            );
-
-            admin.setRole(UserRole.ADMIN);
-            admin.setVerified(true);
-
-            userRepository.save(admin);
-        }
-
-        if (!userRepository.existsByEmail(
-                "customer@sedar.com")) {
-
-            User customer = new User(
-                    "Demo",
-                    "Customer",
-                    "customer@sedar.com",
-                    passwordEncoder.encode(
-                            "Customer123!"
-                    )
-            );
-
-            customer.setVerified(true);
-
-            userRepository.save(customer);
+        SeedCatalog catalog = SeedCatalog.load();
+        imageInstaller.install(catalog);
+        seedUser("Sedar", "Admin", "admin@sedar.com", "Admin123!", UserRole.ADMIN);
+        seedUser("Demo", "Customer", "customer@sedar.com", "Customer123!", UserRole.CUSTOMER);
+        for (SeedCatalog.CategorySeed categorySeed : catalog.categories()) {
+            Category category = categories.findByNameIgnoreCase(categorySeed.name()).orElseGet(() ->
+                    categories.save(new Category(categorySeed.name(), categorySeed.description())));
+            for (SeedCatalog.ProductSeed seed : categorySeed.products()) {
+                Product product = products.findByNameIgnoreCase(seed.name()).orElseGet(() -> products.save(
+                        new Product(seed.name(), seed.description(), seed.price(), seed.stockQuantity(), category)));
+                if (images.findByProductId(product.getId()).isEmpty()) {
+                    images.save(new ProductImage(seed.imageUrl(), true, product));
+                }
+            }
         }
     }
 
-    private void seedCategoriesAndProducts() {
-
-        Category barSoap =
-                categoryRepository
-                        .findByNameIgnoreCase(
-                                "Bar Soap"
-                        )
-                        .orElseGet(() ->
-                                categoryRepository.save(
-                                        new Category(
-                                                "Bar Soap",
-                                                "Handmade bar soaps"
-                                        )
-                                ));
-
-        Category liquidSoap =
-                categoryRepository
-                        .findByNameIgnoreCase(
-                                "Liquid Soap"
-                        )
-                        .orElseGet(() ->
-                                categoryRepository.save(
-                                        new Category(
-                                                "Liquid Soap",
-                                                "Liquid soaps for daily use"
-                                        )
-                                ));
-
-        Category giftSets =
-                categoryRepository
-                        .findByNameIgnoreCase(
-                                "Gift Sets"
-                        )
-                        .orElseGet(() ->
-                                categoryRepository.save(
-                                        new Category(
-                                                "Gift Sets",
-                                                "Soap gift sets"
-                                        )
-                                ));
-
-        createProductIfMissing(
-                "Lavender Soap",
-                "Lavender scented handmade soap",
-                new BigDecimal("2.50"),
-                20,
-                barSoap
-        );
-
-        createProductIfMissing(
-                "Rose Soap",
-                "Rose scented handmade soap",
-                new BigDecimal("2.50"),
-                20,
-                barSoap
-        );
-
-        createProductIfMissing(
-                "Honey Soap",
-                "Honey scented handmade soap",
-                new BigDecimal("2.75"),
-                18,
-                barSoap
-        );
-
-        createProductIfMissing(
-                "Oatmeal Soap",
-                "Oatmeal handmade soap",
-                new BigDecimal("2.75"),
-                18,
-                barSoap
-        );
-
-        createProductIfMissing(
-                "Honey Liquid Soap",
-                "Honey scented liquid soap",
-                new BigDecimal("3.50"),
-                15,
-                liquidSoap
-        );
-
-        createProductIfMissing(
-                "Aloe Liquid Soap",
-                "Aloe scented liquid soap",
-                new BigDecimal("3.50"),
-                15,
-                liquidSoap
-        );
-
-        createProductIfMissing(
-                "Rose Liquid Soap",
-                "Rose scented liquid soap",
-                new BigDecimal("3.75"),
-                15,
-                liquidSoap
-        );
-
-        createProductIfMissing(
-                "Lavender Liquid Soap",
-                "Lavender scented liquid soap",
-                new BigDecimal("3.75"),
-                15,
-                liquidSoap
-        );
-
-        createProductIfMissing(
-                "Sedar Gift Set",
-                "A selection of Sedar soaps",
-                new BigDecimal("8.00"),
-                10,
-                giftSets
-        );
-
-        createProductIfMissing(
-                "Mini Soap Gift Box",
-                "A small gift box with handmade soaps",
-                new BigDecimal("6.50"),
-                10,
-                giftSets
-        );
-
-        createProductIfMissing(
-                "Luxury Soap Gift Box",
-                "A premium selection of Sedar soaps",
-                new BigDecimal("12.00"),
-                8,
-                giftSets
-        );
-
-        createProductIfMissing(
-                "Mixed Soap Gift Set",
-                "A mixed set of bar and liquid soaps",
-                new BigDecimal("10.00"),
-                8,
-                giftSets
-        );
-    }
-
-    private void createProductIfMissing(
-            String name,
-            String description,
-            BigDecimal price,
-            int stockQuantity,
-            Category category) {
-
-        if (!productRepository
-                .existsByNameIgnoreCase(name)) {
-
-            Product product =
-                    new Product(
-                            name,
-                            description,
-                            price,
-                            stockQuantity,
-                            category
-                    );
-
-            productRepository.save(product);
-        }
+    private void seedUser(String first, String last, String email, String password, UserRole role) {
+        if (users.existsByEmail(email)) return;
+        User user = new User(first, last, email, passwords.encode(password));
+        user.setRole(role);
+        user.setVerified(true);
+        users.save(user);
     }
 }

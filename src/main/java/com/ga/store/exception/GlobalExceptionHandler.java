@@ -28,6 +28,14 @@ import java.time.LocalDateTime;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(PaymentProviderException.class)
+    public ResponseEntity<ErrorResponse> handlePaymentProvider(
+            PaymentProviderException exception, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(
+                createErrorResponse(HttpStatus.SERVICE_UNAVAILABLE,
+                        exception.getMessage(), request.getRequestURI()));
+    }
+
     private static final Logger logger =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
 

@@ -40,6 +40,12 @@ public class Product {
     @Column(length = 1000)
     private String description;
 
+    @Column(name="image_alt_text",length=180)
+    private String imageAltText;
+
+    public String getImageAltText() { return imageAltText; }
+    public void setImageAltText(String value) { imageAltText=value; }
+
     @Column(
             nullable = false,
             precision = 10,

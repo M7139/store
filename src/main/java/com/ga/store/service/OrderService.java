@@ -392,7 +392,7 @@ public class OrderService {
 
     /**
      * Changes an order's status according to the permitted workflow.
-     * A pending payment must exist before the order can be confirmed.
+     * A pending cash payment or verified Stripe payment is required for confirmation.
      * The order remains locked until the transaction completes.
      * Appropriate email, payment and real-time notification actions
      * are also performed.
@@ -424,7 +424,7 @@ public class OrderService {
 
         if (newStatus == OrderStatus.CONFIRMED) {
 
-            paymentService.requirePendingPayment(order);
+            paymentService.requirePaymentForConfirmation(order);
         }
 
         if (newStatus == OrderStatus.CANCELLED) {

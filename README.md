@@ -1,4 +1,14 @@
-# Online Store
+# Sedar Soaps
+
+## Frontend
+
+The React storefront and admin workspace are in [`frontend/`](frontend/README.md). Start this backend on port `9091`, then run `npm.cmd install` and `npm.cmd run dev` inside `frontend/`. Open `http://127.0.0.1:5173`.
+
+Stripe test Checkout and cash on delivery are supported. Follow the [Stripe testing setup](docs/stripe-testing.md) to configure test credentials and webhook forwarding.
+
+The [development catalog](docs/seed-catalog.md) includes 13 illustrated products across four categories. Its seed data, product photos, and explicit catalog reset are maintained separately from ordinary startup.
+
+The [local AI demo](docs/ai-demo.md) adds a customer Soap Finder. Connect your eligible ChatGPT plan from **Admin → AI studio**; this integration does not require an API key.
 
 This project is an online store backend built with Spring Boot. The application allows customers to browse products, manage a shopping cart, place orders, make Cash on Delivery payments, manage their profile and address, and review purchased products.
 

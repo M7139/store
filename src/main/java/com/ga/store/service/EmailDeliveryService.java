@@ -5,6 +5,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -38,12 +39,27 @@ public class EmailDeliveryService {
      */
     @Async("emailExecutor")
     public void send(SimpleMailMessage message) {
+        sendWithRetry(() -> mailSender.send(message));
+    }
+
+    @Async("emailExecutor")
+    public void sendAccountEmail(String from, String to, String subject, String plainText, String html) {
+        sendWithRetry(() -> mailSender.send(message -> {
+            MimeMessageHelper helper = new MimeMessageHelper(message, MimeMessageHelper.MULTIPART_MODE_MIXED, "UTF-8");
+            helper.setFrom(from, "Sedar Soaps");
+            helper.setTo(to);
+            helper.setSubject(subject);
+            helper.setText(plainText, html);
+        }));
+    }
+
+    private void sendWithRetry(Runnable delivery) {
 
         for (int attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
 
             try {
 
-                mailSender.send(message);
+                delivery.run();
                 return;
 
             } catch (MailException exception) {

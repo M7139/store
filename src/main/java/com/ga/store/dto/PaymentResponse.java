@@ -27,6 +27,14 @@ public class PaymentResponse {
     @Schema(example = "2026-10-07T08:30:00")
     private LocalDateTime createdAt;
 
+    private BigDecimal stripeAmount;
+    private String stripeCurrency;
+
+    public BigDecimal getStripeAmount() { return stripeAmount; }
+    public void setStripeAmount(BigDecimal value) { stripeAmount = value; }
+    public String getStripeCurrency() { return stripeCurrency; }
+    public void setStripeCurrency(String value) { stripeCurrency = value; }
+
     public PaymentResponse() {
     }
 

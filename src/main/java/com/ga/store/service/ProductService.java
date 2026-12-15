@@ -302,6 +302,8 @@ public class ProductService {
                         category
                 );
 
+        product.setImageAltText(request.getImageAltText());
+
         return productRepository.save(
                 product
         );
@@ -353,6 +355,8 @@ public class ProductService {
         product.setDescription(
                 request.getDescription()
         );
+
+        product.setImageAltText(request.getImageAltText());
 
         product.setPrice(
                 request.getPrice()

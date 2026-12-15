@@ -1,0 +1,41 @@
+{
+  "categories": [
+    {
+      "name": "Bar Soap",
+      "description": "Beautifully textured soap bars for a slower everyday ritual.",
+      "products": [
+        { "slug": "lavender-fields-bar", "name": "Lavender Fields Bar", "description": "A pale lavender soap bar with a soft floral scent and a creamy lather. Wrapped in Sedar's signature paper band. 100 g.", "price": 2.75, "stockQuantity": 30 },
+        { "slug": "rose-petal-bar", "name": "Rose Petal Bar", "description": "A blush-pink bar with a delicate rose fragrance. A simple floral addition to your morning routine. 100 g.", "price": 2.75, "stockQuantity": 28 },
+        { "slug": "honey-oat-bar", "name": "Honey & Oat Bar", "description": "A warm golden bar with visible oat flecks, a lightly sweet scent, and a rich lather. 110 g.", "price": 3.00, "stockQuantity": 25 },
+        { "slug": "cedar-charcoal-bar", "name": "Cedar & Charcoal Bar", "description": "A charcoal-grey bar with subtle marbling and a woody cedar fragrance. An earthy everyday favorite. 100 g.", "price": 3.25, "stockQuantity": 24 }
+      ]
+    },
+    {
+      "name": "Liquid Soap",
+      "description": "Beautiful pump bottles and fresh fragrances for your sink-side essentials.",
+      "products": [
+        { "slug": "aloe-vera-hand-wash", "name": "Aloe Vera Hand Wash", "description": "A fresh green hand wash with a light aloe-inspired scent in a clear pump bottle. 250 ml.", "price": 4.25, "stockQuantity": 22 },
+        { "slug": "citrus-grove-hand-wash", "name": "Citrus Grove Hand Wash", "description": "A golden hand wash with bright orange and citrus notes. A cheerful little refresh for your kitchen or bathroom. 250 ml.", "price": 4.25, "stockQuantity": 24 },
+        { "slug": "lavender-dusk-hand-wash", "name": "Lavender Dusk Hand Wash", "description": "A softly scented lavender hand wash in an amber pump bottle, for the small rituals at the end of your day. 250 ml.", "price": 4.50, "stockQuantity": 20 }
+      ]
+    },
+    {
+      "name": "Gift Sets",
+      "description": "Thoughtful little collections, wrapped and ready to make someone's day.",
+      "products": [
+        { "slug": "botanical-trio-gift-box", "name": "Botanical Trio Gift Box", "description": "Lavender, rose, and honey-oat bars nestled in a kraft gift box with a sage ribbon. Three bars for a little everyday joy.", "price": 8.50, "stockQuantity": 15 },
+        { "slug": "sink-side-duo", "name": "Sink-side Duo", "description": "Aloe and citrus hand washes paired in a cream presentation tray. A thoughtful sink-side gift set. Two 250 ml bottles.", "price": 10.50, "stockQuantity": 12 },
+        { "slug": "the-sedar-ritual-box", "name": "The Sedar Ritual Box", "description": "A cedar-charcoal bar, lavender bar, wooden soap dish, and cotton washcloth in a generously sized gift box. A complete little bathing ritual.", "price": 14.00, "stockQuantity": 10 }
+      ]
+    },
+    {
+      "name": "Bath Accessories",
+      "description": "Simple, useful companions to keep your soaps and everyday rituals close.",
+      "products": [
+        { "slug": "bamboo-soap-dish", "name": "Bamboo Soap Dish", "description": "A slatted bamboo soap dish with a warm natural finish. Keep your favorite bar raised between uses. Approximately 12 x 8 cm.", "price": 3.50, "stockQuantity": 30 },
+        { "slug": "cotton-soap-saver", "name": "Cotton Soap Saver", "description": "A woven natural-cotton drawstring pouch for holding a soap bar or gathering the last little pieces. Approximately 14 x 10 cm.", "price": 2.00, "stockQuantity": 35 },
+        { "slug": "sage-travel-soap-tin", "name": "Sage Travel Soap Tin", "description": "A softly rounded sage-green metal tin for carrying a dry soap bar. Compact enough for a weekend bag. Approximately 10 x 7 cm; soap sold separately.", "price": 3.75, "stockQuantity": 25 }
+      ]
+    }
+  ]
+}

@@ -26,6 +26,12 @@ public class ProductRequest {
     @Size(max = 1000, message = "Description must be 1000 characters or less")
     private String description;
 
+    @Size(max=180,message="Image alt text must be 180 characters or less")
+    private String imageAltText;
+
+    public String getImageAltText() { return imageAltText; }
+    public void setImageAltText(String value) { imageAltText=value; }
+
     @Schema(
             description = "Product price",
             example = "2.50"

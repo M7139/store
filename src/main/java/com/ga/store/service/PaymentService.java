@@ -3,6 +3,7 @@ package com.ga.store.service;
 import com.ga.store.dto.PaymentRequest;
 import com.ga.store.dto.PaymentResponse;
 import com.ga.store.enums.OrderStatus;
+import com.ga.store.enums.PaymentMethod;
 import com.ga.store.enums.PaymentStatus;
 import com.ga.store.exception.InformationExistsException;
 import com.ga.store.exception.InformationNotFoundException;
@@ -26,15 +27,18 @@ public class PaymentService {
     private final PaymentRepository paymentRepository;
     private final OrderRepository orderRepository;
     private final UserService userService;
+    private final StripePaymentService stripePayments;
 
     public PaymentService(
             PaymentRepository paymentRepository,
             OrderRepository orderRepository,
-            UserService userService) {
+            UserService userService,
+            StripePaymentService stripePayments) {
 
         this.paymentRepository = paymentRepository;
         this.orderRepository = orderRepository;
         this.userService = userService;
+        this.stripePayments = stripePayments;
     }
 
     /**
@@ -52,6 +56,10 @@ public class PaymentService {
             String email,
             Long orderId,
             PaymentRequest request) {
+
+        if (request.getPaymentMethod() != PaymentMethod.CASH_ON_DELIVERY) {
+            throw new IllegalArgumentException("Use Stripe Checkout to create a card payment.");
+        }
 
         User user = userService.getUserByEmail(email);
 
@@ -163,15 +171,15 @@ public class PaymentService {
     }
 
     /**
-     * Checks that an order has a pending payment before confirmation.
+     * Checks for a pending cash payment or a verified Stripe payment before confirmation.
      * This method is called while the order is locked by the
      * order status update transaction.
      *
      * @param order order being confirmed
      * @throws InformationExistsException if the payment is missing
-     *                                    or is not pending
+     *                                    or is not ready for confirmation
      */
-    public void requirePendingPayment(Order order) {
+    public void requirePaymentForConfirmation(Order order) {
 
         Payment payment = paymentRepository.findByOrder(order)
                 .orElseThrow(() ->
@@ -179,10 +187,13 @@ public class PaymentService {
                                 "Add a payment method before confirming the order"
                         ));
 
-        if (payment.getStatus() != PaymentStatus.PENDING) {
+        boolean ready = payment.getPaymentMethod() == PaymentMethod.STRIPE
+                ? payment.getStatus() == PaymentStatus.PAID
+                : payment.getStatus() == PaymentStatus.PENDING;
+        if (!ready) {
 
             throw new InformationExistsException(
-                    "Order requires a pending payment"
+                    "Order requires a pending cash payment or a completed Stripe payment"
             );
         }
     }
@@ -200,6 +211,12 @@ public class PaymentService {
                                 "Payment not found"
                         ));
 
+        if (payment.getPaymentMethod() == PaymentMethod.STRIPE) {
+            if (payment.getStatus() != PaymentStatus.PAID) {
+                throw new InformationExistsException("Stripe payment must complete before delivery");
+            }
+            return;
+        }
         if (payment.getStatus() != PaymentStatus.PENDING) {
 
             throw new InformationExistsException(
@@ -228,6 +245,11 @@ public class PaymentService {
 
         Payment payment = optionalPayment.get();
 
+        if (payment.getPaymentMethod() == PaymentMethod.STRIPE) {
+            stripePayments.cancel(payment);
+            return;
+        }
+
         if (payment.getStatus() == PaymentStatus.PENDING) {
 
             payment.setStatus(PaymentStatus.CANCELLED);
@@ -245,7 +267,7 @@ public class PaymentService {
     private PaymentResponse createPaymentResponse(
             Payment payment) {
 
-        return new PaymentResponse(
+        PaymentResponse response = new PaymentResponse(
                 payment.getId(),
                 payment.getOrder().getId(),
                 payment.getAmount(),
@@ -253,5 +275,10 @@ public class PaymentService {
                 payment.getStatus(),
                 payment.getCreatedAt()
         );
+        if (payment.getStripeAmountMinor() != null) {
+            response.setStripeAmount(java.math.BigDecimal.valueOf(payment.getStripeAmountMinor(), 2));
+            response.setStripeCurrency(payment.getStripeCurrency());
+        }
+        return response;
     }
 }

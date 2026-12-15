@@ -12,6 +12,9 @@ target/
 ### Uploaded Files ###
 uploads/
 
+# Local ChatGPT OAuth credentials (never part of the application or uploads)
+.local/
+
 ### STS ###
 .apt_generated
 .classpath

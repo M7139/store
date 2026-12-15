@@ -509,7 +509,7 @@ public class ProductController {
                                 product.getId()
                         );
 
-        return new ProductResponse(
+        ProductResponse response = new ProductResponse(
                 product.getId(),
                 product.getName(),
                 product.getDescription(),
@@ -520,5 +520,7 @@ public class ProductController {
                 product.getCategory().getName(),
                 primaryImageUrl
         );
+        response.setImageAltText(product.getImageAltText());
+        return response;
     }
 }
